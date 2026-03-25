@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloudflare: Building a Better Internet — The Story So Far</title>
+  <style>
+    :root {
+      --orange: #f48120;
+      --orange-light: #ffa94d;
+      --orange-dark: #c96a00;
+      --orange-pale: #fff4e8;
+      --text: #1a1a1a;
+      --text-muted: #555;
+      --border: #e8e0d8;
+      --bg: #fafaf9;
+      --white: #ffffff;
+      --max-width: 760px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 18px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--orange);
+      color: var(--white);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+
+    .nav-logo {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--white);
+    }
+
+    .nav-logo span {
+      opacity: 0.75;
+      font-weight: 400;
+    }
+
+    .nav-tag {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: var(--white);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, var(--orange-dark) 0%, var(--orange) 60%, var(--orange-light) 100%);
+      color: var(--white);
+      padding: 80px 2rem 70px;
+      text-align: center;
+    }
+
+    .hero-kicker {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 820px;
+      margin: 0 auto 1.4rem;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 580px;
+      margin: 0 auto 2rem;
+      font-style: italic;
+    }
+
+    .hero-meta {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.8rem;
+      opacity: 0.75;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Article layout ── */
+    .article-wrapper {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+
+    /* ── Table of Contents ── */
+    .toc {
+      background: var(--orange-pale);
+      border-left: 4px solid var(--orange);
+      border-radius: 0 8px 8px 0;
+      padding: 1.5rem 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .toc h2 {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--orange-dark);
+      margin-bottom: 0.8rem;
+    }
+
+    .toc ol {
+      padding-left: 1.4rem;
+    }
+
+    .toc li {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .toc a {
+      color: var(--orange-dark);
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Sections ── */
+    .section {
+      margin-bottom: 3.5rem;
+    }
+
+    .section-number {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    h2.section-title {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 1.4rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid var(--orange-pale);
+    }
+
+    p {
+      margin-bottom: 1.3rem;
+      color: var(--text);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      color: var(--orange-dark);
+      font-weight: 700;
+    }
+
+    /* ── Pull quotes ── */
+    blockquote {
+      border-left: 5px solid var(--orange);
+      margin: 2.5rem 0;
+      padding: 1.2rem 1.8rem;
+      background: var(--orange-pale);
+      border-radius: 0 8px 8px 0;
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--orange-dark);
+      line-height: 1.6;
+    }
+
+    blockquote cite {
+      display: block;
+      margin-top: 0.7rem;
+      font-size: 0.8rem;
+      font-style: normal;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    /* ── Stat cards ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.2rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .stat-number {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--orange);
+      line-height: 1;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-label {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ── Timeline ── */
+    .timeline {
+      position: relative;
+      margin: 2rem 0;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--orange), var(--orange-light));
+      border-radius: 2px;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -1.75rem;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--orange);
+      border: 2px solid var(--white);
+      box-shadow: 0 0 0 2px var(--orange);
+    }
+
+    .timeline-year {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.2rem;
+    }
+
+    .timeline-content {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .timeline-content strong {
+      color: var(--text);
+      font-size: 1rem;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    /* ── Callout boxes ── */
+    .callout {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .callout-title {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.8rem;
+    }
+
+    .callout p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--orange-light), transparent);
+      margin: 3rem 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--text);
+      color: rgba(255,255,255,0.65);
+      text-align: center;
+      padding: 3rem 2rem;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 0.85rem;
+    }
+
+    footer .footer-logo {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--orange);
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    footer p {
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 0.4rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      .hero { padding: 60px 1.5rem 50px; }
+      .article-wrapper { padding: 2rem 1.25rem 4rem; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="nav-inner">
+      <a class="nav-logo" href="#">The Orange Wire <span>/ Tech Deep Dives</span></a>
+      <span class="nav-tag">History</span>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-kicker">Company Origin &amp; Vision</p>
+    <h1>Help Build a Better Internet: The Cloudflare Story</h1>
+    <p class="hero-sub">From a Harvard dorm-room idea to securing &amp; accelerating a significant fraction of all web traffic—how one company made "a better Internet" its North Star.</p>
+    <p class="hero-meta">Published March 2026 &nbsp;·&nbsp; 12-minute read</p>
+  </section>
+
+  <!-- Article -->
+  <main class="article-wrapper">
+
+    <!-- Table of Contents -->
+    <nav class="toc" aria-label="Table of Contents">
+      <h2>In this article</h2>
+      <ol>
+        <li><a href="#origin">The Origin Story</a></li>
+        <li><a href="#early-growth">Early Growth &amp; the CDN Era</a></li>
+        <li><a href="#key-factors">Key Factors of Success</a></li>
+        <li><a href="#scale">Cloudflare at Scale: Where It Stands Today</a></li>
+        <li><a href="#challenges">Challenges &amp; Controversies</a></li>
+        <li><a href="#future">The Road Ahead: A Better Internet</a></li>
+      </ol>
+    </nav>
+
+    <!-- 1. Origin -->
+    <section class="section" id="origin">
+      <span class="section-number">Chapter 01</span>
+      <h2 class="section-title">The Origin Story</h2>
+
+      <p>
+        Every consequential company begins with a problem that refuses to be ignored. For Cloudflare, that problem was spam—specifically, the epidemic of junk email flooding inboxes in the mid-2000s. In 2004, Matthew Prince and Lee Holloway built a side project called <strong>Project Honey Pot</strong>, a distributed network of decoy email addresses designed to track the sources of spam and expose the bots harvesting addresses across the web. It worked surprisingly well: the project amassed one of the most comprehensive databases of malicious IP addresses on the internet.
+      </p>
+
+      <p>
+        But Prince and Holloway noticed something bigger lurking behind their data. The same IPs sending spam were also probing websites, launching small-scale denial-of-service attacks, and scraping content. The threat landscape wasn't just email—it was the entire web. And the vast majority of website owners had absolutely no way to defend themselves.
+      </p>
+
+      <p>
+        The seed of Cloudflare was planted. Prince took the idea to Harvard Business School, where he'd enrolled in 2008. There he met <strong>Michelle Zatlyn</strong>, a sharp, operationally minded Canadian who'd previously worked at Google. The two clicked immediately. Zatlyn became the critical third co-founder alongside Prince and Holloway, bringing the commercial discipline and product clarity that balanced Holloway's systems genius and Prince's vision.
+      </p>
+
+      <blockquote>
+        "We wanted to build something that would make the internet faster and safer for everyone—not just big companies that could afford expensive security appliances."
+        <cite>— Matthew Prince, Co-founder &amp; CEO</cite>
+      </blockquote>
+
+      <p>
+        In September 2009, Cloudflare was incorporated. The pitch was elegantly simple: route your website's traffic through Cloudflare's network, and in exchange you'd get DDoS protection, a web application firewall, and faster load times—all without installing a single piece of hardware. No appliance. No ops team required. Just change your DNS settings.
+      </p>
+
+      <div class="callout">
+        <p class="callout-title">The founding insight</p>
+        <p>Project Honey Pot had already mapped the internet's threat actors. Cloudflare's founders realized that intelligence—turned into a real-time filter sitting between the internet and your website—was worth more than any box you could bolt onto a rack.</p>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- 2. Early Growth -->
+    <section class="section" id="early-growth">
+      <span class="section-number">Chapter 02</span>
+      <h2 class="section-title">Early Growth &amp; the CDN Era</h2>
+
+      <p>
+        Cloudflare launched publicly in September 2010 at TechCrunch Disrupt—and immediately went viral in the most literal sense. Within hours of the launch announcement, tens of thousands of websites signed up. The servers strained under the load. It was both a triumph and a near-catastrophe.
+      </p>
+
+      <p>
+        The company's free tier was the key unlock. Unlike traditional Content Delivery Networks (CDNs) such as Akamai or Limelight—which charged enterprise prices and required lengthy contracts—Cloudflare offered a genuinely functional free plan. Small blogs, independent developers, NGOs, and startups could now stand behind the same infrastructure that previously only Fortune 500 companies could afford. This wasn't charity; it was a shrewd network-effects play. Every free customer added traffic data, which improved threat intelligence, which made the paid product better.
+      </p>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <p class="timeline-year">2010</p>
+          <div class="timeline-content">
+            <strong>Public launch at TechCrunch Disrupt</strong>
+            Tens of thousands of sign-ups on day one. Cloudflare raises its first Series A from Venrock, NEA, and others.
+          </div>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-year">2011–2012</p>
+          <div class="timeline-content">
+            <strong>Operation Stophaus &amp; the spamhaus attack</strong>
+            Cloudflare weathers and then reports on what was then the largest DDoS attack in history (~300 Gbps against Spamhaus), demonstrating its resilience—and gaining massive press coverage in the process.
+          </div>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-year">2014</p>
+          <div class="timeline-content">
+            <strong>Universal SSL</strong>
+            Cloudflare flips the switch on free HTTPS for every customer—encrypted-by-default for millions of sites that had never had a TLS certificate. The web gets measurably more private overnight.
+          </div>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-year">2016</p>
+          <div class="timeline-content">
+            <strong>Workers announced (preview)</strong>
+            Cloudflare begins experimenting with running code at the edge—JavaScript executed at data centers close to users, rather than in a centralized origin. A new computing paradigm begins to take shape.
+          </div>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-year">2019</p>
+          <div class="timeline-content">
+            <strong>IPO on the NYSE</strong>
+            Cloudflare goes public at $15/share under ticker NET, raising $525 million. The company frames its mission explicitly: "Help build a better Internet."
+          </div>
+        </div>
+      </div>
+
+      <p>
+        Throughout this period, Cloudflare kept expanding its footprint of <strong>Points of Presence (PoPs)</strong>—data centers strategically placed around the globe. Each new PoP reduced latency for local users and added capacity to absorb attack traffic. By 2016, traffic was flowing through more than 100 cities. The network was becoming a gravitational force; routing through Cloudflare was, for many origins, genuinely faster than going direct.
+      </p>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- 3. Key Factors -->
+    <section class="section" id="key-factors">
+      <span class="section-number">Chapter 03</span>
+      <h2 class="section-title">Key Factors of Success</h2>
+
+      <p>
+        Cloudflare's growth from scrappy startup to global infrastructure layer wasn't accidental. Several structural advantages compounded over time:
+      </p>
+
+      <p>
+        <strong>1. The freemium flywheel.</strong> The free tier was never a loss-leader gimmick—it was the product's immune system. Every free site contributed telemetry. Cloudflare could spot a new attack pattern propagating across thousands of sites simultaneously and push a mitigation rule to its entire network in seconds. The more sites it protected, the smarter its threat intelligence. Paying customers benefited from intelligence gathered from free ones. The network effect was real and compounding.
+      </p>
+
+      <p>
+        <strong>2. DNS as the onramp.</strong> Changing a DNS record is one of the simplest operations in web infrastructure—it requires no software installation, no hardware, no downtime. Cloudflare's entire security and performance stack was accessible by flipping a single setting. This frictionless onboarding was a superpower. Enterprise rivals required months of professional services engagements; Cloudflare took minutes.
+      </p>
+
+      <p>
+        <strong>3. Vertical integration of the stack.</strong> Cloudflare didn't stay a CDN. It systematically added DNS (1.1.1.1, launched 2018), DDoS mitigation, WAF, bot management, Zero Trust networking (Access, Gateway), email security, browser isolation, and eventually a full serverless compute platform (Workers). Each product reinforced the others and made it harder for customers to leave.
+      </p>
+
+      <p>
+        <strong>4. "Birthday Week" / "Innovation Week" as culture.</strong> Cloudflare turned its birthday into an annual PR event, announcing multiple major product launches each September. This created a predictable drumbeat of press coverage and kept the company culturally associated with innovation rather than commoditized infrastructure. Engineers were motivated; the market paid attention.
+      </p>
+
+      <p>
+        <strong>5. Genuine mission alignment.</strong> The "help build a better Internet" mission wasn't marketing copy—it drove real product decisions. Universal SSL cost Cloudflare real money to operate for free. Project Galileo (protecting civil society websites from attack) subsidizes protection for at-risk journalists, elections infrastructure, and humanitarian groups. Athenian Project protects election sites. These programs generated goodwill, press, and a workforce that genuinely believed in the cause.
+      </p>
+
+      <blockquote>
+        "Every day we block billions of threats, deliver content faster, and make sure the Internet is more reliable—for everyone, not just those who can pay."
+        <cite>— Michelle Zatlyn, Co-founder &amp; President</cite>
+      </blockquote>
+
+      <p>
+        <strong>6. Edge computing as the next platform.</strong> When Cloudflare Workers launched in 2017, it introduced a genuinely new programming model: serverless JavaScript (and later Rust, Python, and more) executing in milliseconds at data centers worldwide—no cold-start problem, no regional lock-in. Workers, KV storage, Durable Objects, R2 (S3-compatible object storage without egress fees), and D1 (SQLite at the edge) turned Cloudflare from a network layer into a full developer platform, opening an entirely new revenue surface.
+      </p>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- 4. Scale -->
+    <section class="section" id="scale">
+      <span class="section-number">Chapter 04</span>
+      <h2 class="section-title">Cloudflare at Scale: Where It Stands Today</h2>
+
+      <p>
+        By the mid-2020s, Cloudflare had become one of the most significant pieces of infrastructure on the internet—largely invisible to end users, but present on almost every page they load.
+      </p>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-number">330+</span>
+          <span class="stat-label">Cities with PoPs</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">~20%</span>
+          <span class="stat-label">of Web Traffic Proxied</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">6M+</span>
+          <span class="stat-label">Customers</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">210Tbps+</span>
+          <span class="stat-label">Network Capacity</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">~$1.6B</span>
+          <span class="stat-label">Annual Revenue (FY2024)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">50ms</span>
+          <span class="stat-label">from 95% of internet users</span>
+        </div>
+      </div>
+
+      <p>
+        The 1.1.1.1 DNS resolver—launched on April 1, 2018, a date chosen precisely because no one would believe a serious product launch—became one of the most used DNS resolvers in the world within months, pushing privacy-preserving DNS-over-HTTPS into mainstream awareness. The WARP VPN app built on top of it brought consumer-grade privacy tooling to hundreds of millions of mobile users.
+      </p>
+
+      <p>
+        Cloudflare's Zero Trust platform—sold under the brand <strong>Cloudflare One</strong>—positions the company squarely in the enterprise security space, competing with legacy VPN vendors and newer players like Zscaler and Palo Alto Networks. The idea: instead of routing all corporate traffic through a central choke point, push security to the edge, close to where users and applications actually live.
+      </p>
+
+      <p>
+        The Workers Developer Platform, meanwhile, hosts millions of applications. R2's elimination of egress fees (a deliberate jab at AWS S3's pricing model) attracted developers frustrated with cloud hyperscaler economics. Cloudflare had, in effect, become a credible third path alongside AWS and Google Cloud for a specific category of globally distributed workloads.
+      </p>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- 5. Challenges -->
+    <section class="section" id="challenges">
+      <span class="section-number">Chapter 05</span>
+      <h2 class="section-title">Challenges &amp; Controversies</h2>
+
+      <p>
+        Scale brings scrutiny, and Cloudflare has not been immune. Its role as critical infrastructure for much of the web places it at the center of some of the internet's most difficult policy questions.
+      </p>
+
+      <p>
+        <strong>The content moderation dilemma.</strong> In 2019, after sustained public pressure, Cloudflare terminated service to 8chan—a message board associated with mass-shooting manifestos. Prince was candid and uncomfortable about the decision, writing that he didn't want Cloudflare to be "an infrastructure company making content decisions" but that in this case it felt unavoidable. The episode crystallized a tension that has no clean resolution: if Cloudflare pulls service from a site, that site likely goes offline (because few alternatives exist at Cloudflare's scale and price). That's a form of censorship power that no private company should hold unchecked—yet the same power is also the ability to protect the web from the worst actors.
+      </p>
+
+      <p>
+        <strong>Profitability pressure.</strong> Despite impressive revenue growth—consistently above 30% year-over-year—Cloudflare has operated at a GAAP net loss for most of its existence, investing heavily in R&amp;D and its global network buildout. Investors who rode the post-IPO surge (the stock reached over $200 in late 2021) then experienced a painful correction as rising interest rates reset valuations for high-growth tech. The company faces ongoing pressure to demonstrate a credible path to sustained profitability while continuing to invest in new infrastructure categories like AI inference at the edge.
+      </p>
+
+      <p>
+        <strong>Competition from hyperscalers.</strong> AWS CloudFront, Google Cloud CDN, and Azure Front Door all compete with Cloudflare's core CDN and security offerings, backed by trillion-dollar balance sheets. Cloudflare's advantage is focus, speed of innovation, and its network-neutral positioning—but the hyperscalers can bundle services and subsidize pricing in ways Cloudflare cannot easily match.
+      </p>
+
+      <p>
+        <strong>AI and the bot problem.</strong> The rise of AI web scrapers—crawlers harvesting content to train large language models, often without permission or compensation—has created a new category of "bot traffic" that Cloudflare's customers urgently want blocked. Cloudflare is racing to build products that can distinguish legitimate AI crawlers from malicious ones, and to give website owners control over their data. It's a thorny problem that sits at the intersection of intellectual property, open web norms, and competitive dynamics with AI companies that are simultaneously Cloudflare customers.
+      </p>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- 6. Future -->
+    <section class="section" id="future">
+      <span class="section-number">Chapter 06</span>
+      <h2 class="section-title">The Road Ahead: A Better Internet</h2>
+
+      <p>
+        "Help build a better Internet" is not a slogan Cloudflare appended to its marketing after the fact. It is, structurally, the company's product strategy. The thesis: if you make it easy, fast, and affordable to be secure and performant on the web, you raise the floor for everyone—and build a durable business in the process.
+      </p>
+
+      <p>
+        <strong>AI inference at the edge.</strong> Cloudflare's Workers AI platform allows developers to run machine learning models—including large language models—directly on its global network, milliseconds from end users, without the latency of routing back to a centralized data center. As AI inference becomes as commodity as DNS lookups or TLS termination, Cloudflare's network-first architecture could be a meaningful structural advantage.
+      </p>
+
+      <p>
+        <strong>Post-quantum cryptography.</strong> The eventual arrival of practical quantum computers poses an existential threat to current encryption standards. Cloudflare has been at the forefront of testing and deploying post-quantum cryptographic algorithms, working with NIST and browser vendors to make the transition to quantum-resistant encryption seamless and automatic for the millions of sites behind its network.
+      </p>
+
+      <p>
+        <strong>Democratizing Zero Trust.</strong> Enterprise-grade security has historically required enterprise-grade budgets. Cloudflare's goal is to make Zero Trust architecture accessible to small businesses and nonprofits that currently rely on outdated VPNs or no security tooling at all. Project Galileo and the Athenian Project are expressions of this philosophy—subsidized protection for civil society, journalists, and elections infrastructure.
+      </p>
+
+      <p>
+        <strong>The Connectivity Cloud.</strong> Cloudflare's recent strategic framing—positioning itself as a "Connectivity Cloud" rather than a CDN or security vendor—reflects an ambition to be the layer through which all of an organization's users, applications, and data connect. Not a walled-garden cloud, but a vendor-neutral, globally distributed fabric that sits between every origin and every user.
+      </p>
+
+      <blockquote>
+        "Our mission has been the same since we started: help build a better Internet. The Internet has become critical infrastructure for the world, and we think it should be fast, secure, and reliable for everyone."
+        <cite>— Cloudflare S-1 Filing, 2019</cite>
+      </blockquote>
+
+      <p>
+        Whether Cloudflare can execute against all of these bets simultaneously—while managing profitability expectations, navigating the content moderation minefield, and fending off hyperscaler encroachment—remains an open question. But few companies in the infrastructure space have shown Cloudflare's combination of technical ambition, mission clarity, and sheer pace of product development.
+      </p>
+
+      <p>
+        The internet is a rougher, more dangerous place than its founders imagined. It is also faster, more encrypted, and more accessible than it was fifteen years ago—and Cloudflare, more than almost any single company, deserves credit for those improvements. The project of building a better internet is ongoing, generational work. Cloudflare, for all its imperfections, seems genuinely committed to doing it.
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="footer-logo">The Orange Wire</p>
+    <p>An independent publication covering internet infrastructure, security, and the companies shaping the web.</p>
+    <p style="margin-top: 1rem; font-size: 0.75rem;">This article is written for informational and testing purposes. Statistics are approximate and reflect publicly available data.</p>
+  </footer>
+
+</body>
+</html>
